@@ -1,0 +1,7 @@
+swagger-ui-bundle.js, swagger-ui-standalone-preset.js, swagger-ui.css and
+index.css are unmodified files of swagger-ui-dist 5.32.0
+(https://github.com/swagger-api/swagger-ui), licensed under the Apache
+License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+index.html and swagger-initializer.js belong to this project. To upgrade,
+replace the four files above with those of a newer swagger-ui-dist.

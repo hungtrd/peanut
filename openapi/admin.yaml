@@ -1,0 +1,513 @@
+openapi: 3.0.0
+info:
+  title: Peanut - Admin
+  version: 1.0.0
+tags:
+  - name: users
+  - name: roles
+paths:
+  /api/v1/admin/roles:
+    get:
+      operationId: AdminRoles_list
+      parameters: []
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - total
+                  - page
+                  - page_size
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Role'
+                  total:
+                    type: integer
+                    format: int64
+                  page:
+                    type: integer
+                    format: int32
+                  page_size:
+                    type: integer
+                    format: int32
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.UnauthorizedBody'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.InternalErrorBody'
+      tags:
+        - roles
+      security:
+        - BearerAuth: []
+  /api/v1/admin/users:
+    get:
+      operationId: AdminUsers_list
+      parameters:
+        - $ref: '#/components/parameters/Peanut.PageParams.page'
+        - $ref: '#/components/parameters/Peanut.PageParams.page_size'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - total
+                  - page
+                  - page_size
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Peanut.User'
+                  total:
+                    type: integer
+                    format: int64
+                  page:
+                    type: integer
+                    format: int32
+                  page_size:
+                    type: integer
+                    format: int32
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.UnauthorizedBody'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.InternalErrorBody'
+      tags:
+        - users
+      security:
+        - BearerAuth: []
+  /api/v1/admin/users/{id}:
+    get:
+      operationId: AdminUsers_get
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Peanut.PublicId'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.User'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.UnauthorizedBody'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.NotFoundBody'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.InternalErrorBody'
+      tags:
+        - users
+      security:
+        - BearerAuth: []
+    delete:
+      operationId: AdminUsers_delete
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Peanut.PublicId'
+      responses:
+        '204':
+          description: 'There is no content to send for this request, but the headers may be useful. '
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.UnauthorizedBody'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.NotFoundBody'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.InternalErrorBody'
+      tags:
+        - users
+      security:
+        - BearerAuth: []
+  /api/v1/admin/users/{id}/roles:
+    put:
+      operationId: AdminUsers_setRoles
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Peanut.PublicId'
+      responses:
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.User'
+        '400':
+          description: The server could not understand the request due to invalid syntax.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.BadRequestBody'
+        '401':
+          description: Access is unauthorized.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.UnauthorizedBody'
+        '404':
+          description: The server cannot find the requested resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.NotFoundBody'
+        '500':
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Peanut.InternalErrorBody'
+      tags:
+        - users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetRolesRequest'
+      security:
+        - BearerAuth: []
+components:
+  parameters:
+    Peanut.PageParams.page:
+      name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+        default: 1
+      explode: false
+    Peanut.PageParams.page_size:
+      name: page_size
+      in: query
+      required: false
+      schema:
+        type: integer
+        format: int32
+        default: 20
+      explode: false
+  schemas:
+    Peanut.BadRequestBody:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          $ref: '#/components/schemas/Peanut.ErrorCode'
+        message:
+          type: string
+          description: English, for logs and developers. Not meant for the end user.
+        params:
+          type: object
+          additionalProperties:
+            type: string
+          description: Interpolation values of the top-level message.
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/Peanut.ErrorDetail'
+          description: One entry per failing field (VALIDATION_ERROR, ROLE_UNKNOWN).
+        request_id:
+          type: string
+          description: The X-Request-ID of the request, for the user to quote to support.
+      description: |-
+        The body of every error, whatever the status. Translate code with params;
+        message is a fallback.
+      example:
+        code: VALIDATION_ERROR
+        message: roles[1] must start with a lower-case letter and contain only a-z, 0-9 and _ (2 to 32 characters)
+        details:
+          - field: roles[1]
+            code: rolecode
+            params:
+              min: '2'
+              max: '32'
+        request_id: 0195f3a2-7c4e-7b1a-9d3e-00000000abcd
+      x-go-type: dto.ErrorResponse
+      x-go-type-import:
+        name: dto
+        path: github.com/hungtrd/peanut/internal/dto
+    Peanut.ErrorCode:
+      anyOf:
+        - type: string
+          enum:
+            - BAD_REQUEST
+            - VALIDATION_ERROR
+            - UNAUTHORIZED
+            - FORBIDDEN
+            - NOT_FOUND
+            - CONFLICT
+            - PAYLOAD_TOO_LARGE
+            - UNSUPPORTED_MEDIA_TYPE
+            - INTERNAL_ERROR
+            - USER_EMAIL_TAKEN
+            - USER_NOT_FOUND
+            - ROLE_UNKNOWN
+        - type: string
+      description: |-
+        Every code the server sends; the client's i18n key is errors.<code>. Open:
+        a client treats a code it does not know by the response status. Each
+        variant is declared once in Go with apperr.Define, and
+        internal/bootstrap/errcodes_test.go fails when this list and the Go
+        registry differ.
+
+        Pinned to a Go string: the server writes whatever apperr.Define declared.
+      x-go-type: string
+    Peanut.ErrorDetail:
+      type: object
+      required:
+        - field
+        - code
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+        params:
+          type: object
+          additionalProperties:
+            type: string
+      description: |-
+        One field's failure. code is the validator tag (required, min, email,
+        rolecode, unique...) or a business check (exists). params name the tag's
+        parameter where it has a meaning (min, max, len, values), else "param".
+        The value the user typed is never echoed.
+      example:
+        field: roles[1]
+        code: rolecode
+        params:
+          min: '2'
+          max: '32'
+      x-go-type: dto.ErrorDetail
+      x-go-type-import:
+        name: dto
+        path: github.com/hungtrd/peanut/internal/dto
+    Peanut.InternalErrorBody:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          $ref: '#/components/schemas/Peanut.ErrorCode'
+        message:
+          type: string
+          description: English, for logs and developers. Not meant for the end user.
+        params:
+          type: object
+          additionalProperties:
+            type: string
+          description: Interpolation values of the top-level message.
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/Peanut.ErrorDetail'
+          description: One entry per failing field (VALIDATION_ERROR, ROLE_UNKNOWN).
+        request_id:
+          type: string
+          description: The X-Request-ID of the request, for the user to quote to support.
+      description: |-
+        The body of every error, whatever the status. Translate code with params;
+        message is a fallback.
+      example:
+        code: INTERNAL_ERROR
+        message: internal server error
+        request_id: 0195f3a2-7c4e-7b1a-9d3e-00000000abcd
+      x-go-type: dto.ErrorResponse
+      x-go-type-import:
+        name: dto
+        path: github.com/hungtrd/peanut/internal/dto
+    Peanut.NotFoundBody:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          $ref: '#/components/schemas/Peanut.ErrorCode'
+        message:
+          type: string
+          description: English, for logs and developers. Not meant for the end user.
+        params:
+          type: object
+          additionalProperties:
+            type: string
+          description: Interpolation values of the top-level message.
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/Peanut.ErrorDetail'
+          description: One entry per failing field (VALIDATION_ERROR, ROLE_UNKNOWN).
+        request_id:
+          type: string
+          description: The X-Request-ID of the request, for the user to quote to support.
+      description: |-
+        The body of every error, whatever the status. Translate code with params;
+        message is a fallback.
+      example:
+        code: USER_NOT_FOUND
+        message: user not found
+        request_id: 0195f3a2-7c4e-7b1a-9d3e-00000000abcd
+      x-go-type: dto.ErrorResponse
+      x-go-type-import:
+        name: dto
+        path: github.com/hungtrd/peanut/internal/dto
+    Peanut.PublicId:
+      type: string
+      format: uuid
+    Peanut.UnauthorizedBody:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          $ref: '#/components/schemas/Peanut.ErrorCode'
+        message:
+          type: string
+          description: English, for logs and developers. Not meant for the end user.
+        params:
+          type: object
+          additionalProperties:
+            type: string
+          description: Interpolation values of the top-level message.
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/Peanut.ErrorDetail'
+          description: One entry per failing field (VALIDATION_ERROR, ROLE_UNKNOWN).
+        request_id:
+          type: string
+          description: The X-Request-ID of the request, for the user to quote to support.
+      description: |-
+        The body of every error, whatever the status. Translate code with params;
+        message is a fallback.
+      example:
+        code: UNAUTHORIZED
+        message: authentication required
+        request_id: 0195f3a2-7c4e-7b1a-9d3e-00000000abcd
+      x-go-type: dto.ErrorResponse
+      x-go-type-import:
+        name: dto
+        path: github.com/hungtrd/peanut/internal/dto
+    Peanut.User:
+      type: object
+      required:
+        - id
+        - email
+        - display_name
+        - roles
+        - created_at
+      properties:
+        id:
+          $ref: '#/components/schemas/Peanut.PublicId'
+        email:
+          type: string
+        display_name:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        created_at:
+          type: string
+          format: date-time
+      example:
+        id: 0195f3a2-7c4e-7b1a-9d3e-000000000001
+        email: alice@example.com
+        display_name: Alice
+        roles:
+          - viewer
+        created_at: '2026-01-01T08:00:00Z'
+      x-go-type: dto.User
+      x-go-type-import:
+        name: dto
+        path: github.com/hungtrd/peanut/internal/dto
+    Role:
+      type: object
+      required:
+        - code
+        - name
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+      example:
+        code: admin
+        name: Administrator
+    SetRolesRequest:
+      type: object
+      required:
+        - roles
+      properties:
+        roles:
+          type: array
+          items:
+            type: string
+          x-oapi-codegen-extra-tags:
+            validate: required,max=10,unique,dive,rolecode
+      example:
+        roles:
+          - admin
+          - viewer
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: Bearer

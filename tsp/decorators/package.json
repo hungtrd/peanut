@@ -1,0 +1,17 @@
+{
+  "name": "@peanut/oapi-decorators",
+  "version": "0.1.0",
+  "type": "module",
+  "tspMain": "main.tsp",
+  "main": "index.js",
+  "exports": {
+    ".": {
+      "typespec": "./main.tsp",
+      "default": "./index.js"
+    }
+  },
+  "peerDependencies": {
+    "@typespec/compiler": "*",
+    "@typespec/openapi": "*"
+  }
+}
