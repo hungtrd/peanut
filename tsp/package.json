@@ -1,0 +1,13 @@
+{
+  "name": "peanut-tsp",
+  "private": true,
+  "type": "module",
+  "description": "Source of truth for the peanut API surfaces (client, admin). Generates openapi/*.yaml; never edit generated files by hand.",
+  "dependencies": {
+    "@peanut/oapi-decorators": "file:./decorators",
+    "@typespec/compiler": "^1.9.0",
+    "@typespec/http": "^1.9.0",
+    "@typespec/openapi": "^1.9.0",
+    "@typespec/openapi3": "^1.9.0"
+  }
+}
